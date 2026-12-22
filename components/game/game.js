@@ -36,6 +36,7 @@ class MemoryGame extends HTMLElement {
       // Add a `time` property here, starting at 0 (seconds played).
       // gameState is where the game keeps everything it must remember.
       // ----------------------------------------------------------------------
+      time: 0,
       cards: [],
     };
 
@@ -46,6 +47,8 @@ class MemoryGame extends HTMLElement {
     //                            // later to stop the timer. null = not running.
     //   this.startTime = null;   // when the first card was flipped
     // ------------------------------------------------------------------------
+    this.timerId = null;
+    this.startTime = null;
   }
 
   connectedCallback() {
@@ -96,6 +99,7 @@ class MemoryGame extends HTMLElement {
     // Save the time element, like the two lines above:
     //   this.timeElement = this.querySelector("#time");
     // ------------------------------------------------------------------------
+    this.timeElement = this.querySelector("#time");
 
     // ------------------------------------------------------------------------
     // TODO [GAME OVER] step 3 of 5
@@ -103,6 +107,10 @@ class MemoryGame extends HTMLElement {
     // and make the Play again button call this.restartGame() on click, the
     // same way the Restart button is wired up just below.
     // ------------------------------------------------------------------------
+    this.gameOverElement = this.querySelector("#game-over");
+    this.querySelector("#play-again-button").addEventListener("click", () => {
+      this.restartGame();
+    });
 
     this.querySelector("#restart-button").addEventListener("click", () => {
       this.restartGame();
@@ -160,6 +168,9 @@ class MemoryGame extends HTMLElement {
     // The null check matters: without it every flip would start another timer
     // and the clock would run faster and faster.
     // ------------------------------------------------------------------------
+    if (this.timerId === null) {
+      this.startTimer();
+    }
 
     this.gameState.flippedCards.push(card);
 
@@ -232,6 +243,22 @@ class MemoryGame extends HTMLElement {
   //   the page is busy, so counting ticks makes the clock run slow. Asking
   //   the real clock how much time passed is always right.
   // ==========================================================================
+  startTimer() {
+    this.startTime = Date.now();
+    this.timerId = setInterval(() => {
+      this.gameState.time = Math.floor(
+        (Date.now() - this.startTime) / 1000,
+      );
+      this.updateScore();
+    }, 250);
+  }
+
+  stopTimer() {
+    if (this.timerId === null) return;
+
+    clearInterval(this.timerId);
+    this.timerId = null;
+  }
 
   updateScore() {
     this.movesElement.textContent = this.gameState.moves;
@@ -245,6 +272,7 @@ class MemoryGame extends HTMLElement {
     // Step 7 also has 3 small spots further down (search "step 7"):
     //   checkGameOver(), restartGame() and getGameState().
     // ------------------------------------------------------------------------
+    this.timeElement.textContent = this.gameState.time;
   }
 
   checkGameOver() {
@@ -255,6 +283,8 @@ class MemoryGame extends HTMLElement {
       //   TODO [GAME OVER] step 4 of 5:        this.showGameOver();
       //     (showGameOver is written in the workspace below)
       // ----------------------------------------------------------------------
+      this.stopTimer();
+      this.showGameOver();
 
       this.dispatchEvent(
         new CustomEvent("game-over", {
@@ -288,6 +318,20 @@ class MemoryGame extends HTMLElement {
   // setTimeout(fn, ms) runs fn once after ms milliseconds, like a delayed
   // "Level complete!" screen in a video game.
   // ==========================================================================
+  showGameOver() {
+    this.querySelector("#final-moves").textContent = this.gameState.moves;
+    this.querySelector("#final-time").textContent = this.gameState.time;
+
+    this.gameOverTimeoutId = setTimeout(() => {
+      this.gameOverElement.hidden = false;
+    }, 800);
+  }
+
+  hideGameOver() {
+    clearTimeout(this.gameOverTimeoutId);
+    this.gameOverTimeoutId = null;
+    this.gameOverElement.hidden = true;
+  }
 
   restartGame() {
     // ------------------------------------------------------------------------
@@ -296,6 +340,8 @@ class MemoryGame extends HTMLElement {
     //     (otherwise the old timer keeps running behind the new game)
     //   TODO [GAME OVER] step 5 of 5:      this.hideGameOver();
     // ------------------------------------------------------------------------
+    this.stopTimer();
+    this.hideGameOver();
 
     this.gameState = {
       moves: 0,
@@ -304,6 +350,7 @@ class MemoryGame extends HTMLElement {
       matchedCards: [],
       isLocked: false,
       // TODO [TIMER] step 7 (restartGame): add  time: 0  here as well
+      time: 0,
       cards: [],
     };
 
@@ -319,6 +366,7 @@ class MemoryGame extends HTMLElement {
       matchedCards: this.gameState.matchedCards.map((card) => card.id),
       isLocked: this.gameState.isLocked,
       // TODO [TIMER] step 7 (getGameState): add  time: this.gameState.time
+      time: this.gameState.time,
     };
   }
 
@@ -334,6 +382,9 @@ class MemoryGame extends HTMLElement {
   // TODO [TIMER] bonus: add a disconnectedCallback() method that calls
   // this.stopTimer(). The browser runs it if <memory-game> is removed from the
   // page, so a timer never keeps ticking for a game that no longer exists.
+  disconnectedCallback() {
+    this.stopTimer();
+  }
 }
 
 customElements.define("memory-game", MemoryGame);
