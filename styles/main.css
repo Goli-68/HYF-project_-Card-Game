@@ -1,0 +1,88 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    min-height: 100vh;
+}
+
+header {
+    text-align: center;
+    padding: 30px;
+}
+
+.game-info {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+#game-board {
+    display: grid;
+    grid-template-columns: repeat(4, 150px);
+    gap: 20px;
+    justify-content: center;
+    padding: 20px;
+}
+
+flip-card {
+    display: block;
+}
+
+button {
+    padding: 10px 20px;
+    cursor: pointer;
+}
+memory-game {
+    display: block;
+    text-align: center;
+}
+
+.game-over {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 10;
+}
+
+.game-over[hidden] {
+    display: none;
+}
+
+.game-over-box {
+    background: #fff;
+    padding: 40px 50px;
+    border-radius: 12px;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.game-over-box h2 {
+    margin-bottom: 15px;
+}
+
+.game-over-box p {
+    margin-bottom: 8px;
+}
+
+.game-over-box button {
+    margin-top: 15px;
+}
+
+/* ==========================================================================
+   TODO [GAME OVER css] step 2 / 5 
+
+   .game-over          
+   .game-over[hidden]  display: none; Without
+                       this line the popup would always be visible.
+   .game-over-box      the white box in the middle
+   ========================================================================== */
